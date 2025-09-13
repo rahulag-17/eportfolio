@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rahul AG - Interactive Portfolio</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-primary: #000000;
+      --bg-secondary: #0a0a0a;
+      --text-primary: #e2e8f0;
+      --text-secondary: #94a3b8;
+      --accent-green: #22c55e;
+      --accent-green-light: #86efac;
+      --accent-green-dark: #16a34a;
+      --glow-color: rgba(34, 197, 94, 0.4);
+      --border-color: rgba(34, 197, 94, 0.2);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* === CURSOR SPOTLIGHT === */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      background: radial-gradient(
+        800px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(34, 197, 94, 0.08),
+        transparent 60%
+      );
+      z-index: 1;
+      transition: opacity 0.3s ease;
+    }
+
+    /* === ANIMATIONS === */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes glow {
+      0%, 100% { box-shadow: 0 0 20px var(--glow-color); }
+      50% { box-shadow: 0 0 30px var(--glow-color), 0 0 40px var(--glow-color); }
+    }
+
+    @keyframes typing {
+      from { width: 0; }
+      to { width: 100%; }
+    }
+
+    @keyframes blink {
+      0%, 50% { border-color: var(--accent-green); }
+      51%, 100% { border-color: transparent; }
+    }
+
+    /* === SCROLL ANIMATIONS === */
+    .animate-on-scroll {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .animate-on-scroll.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stagger-children.visible > * {
+      opacity: 0;
+      animation: fadeInUp 0.6s ease-out forwards;
+    }
+
+    .stagger-children.visible > *:nth-child(1) { animation-delay: 0.1s; }
+    .stagger-children.visible > *:nth-child(2) { animation-delay: 0.2s; }
+    .stagger-children.visible > *:nth-child(3) { animation-delay: 0.3s; }
+    .stagger-children.visible > *:nth-child(4) { animation-delay: 0.4s; }
+    .stagger-children.visible > *:nth-child(5) { animation-delay: 0.5s; }
+    .stagger-children.visible > *:nth-child(6) { animation-delay: 0.6s; }
+    .stagger-children.visible > *:nth-child(7) { animation-delay: 0.7s; }
+    .stagger-children.visible > *:nth-child(8) { animation-delay: 0.8s; }
+    .stagger-children.visible > *:nth-child(9) { animation-delay: 0.9s; }
+    .stagger-children.visible > *:nth-child(10) { animation-delay: 1.0s; }
+    .stagger-children.visible > *:nth-child(11) { animation-delay: 1.1s; }
+    .stagger-children.visible > *:nth-child(12) { animation-delay: 1.2s; }
+    .stagger-children.visible > *:nth-child(13) { animation-delay: 1.3s; }
+    .stagger-children.visible > *:nth-child(14) { animation-delay: 1.4s; }
+    .stagger-children.visible > *:nth-child(15) { animation-delay: 1.5s; }
+
+    /* === HERO SECTION === */
+    .hero {
+      background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-primary) 100%);
+      position: relative;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M 10 0 L 0 0 0 10" fill="none" stroke="%2322c55e" stroke-width="0.5" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grid)"/></svg>');
+      opacity: 0.3;
+      z-index: 1;
+    }
+
+    .typing-text {
+      overflow: hidden;
+      border-right: 3px solid var(--accent-green);
+      white-space: nowrap;
+      margin: 0 auto;
+      letter-spacing: 0.05em;
+      animation: 
+        typing 3.5s steps(40, end),
+        blink 0.75s step-end infinite 3.5s;
+    }
+
+    /* === CARDS === */
+    .section-card {
+      background: rgba(10, 10, 10, 0.8);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 2.5rem;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .section-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(34, 197, 94, 0.1), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .section-card:hover::before {
+      left: 100%;
+    }
+
+    .section-card:hover {
+      transform: translateY(-8px);
+      border-color: var(--accent-green);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 30px var(--glow-color);
+    }
+
+    /* === NAVIGATION === */
+    .nav-link {
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 2px;
+      bottom: -4px;
+      left: 0;
+      background-color: var(--accent-green);
+      transition: width 0.3s ease;
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    /* === SKILLS === */
+    .skill-pill {
+      background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+      color: var(--accent-green-light);
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      border: 1px solid var(--border-color);
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .skill-pill::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(34, 197, 94, 0.2), transparent);
+      transition: left 0.3s ease;
+    }
+
+    .skill-pill:hover::before {
+      left: 100%;
+    }
+
+    .skill-pill:hover {
+      background: var(--accent-green);
+      color: var(--bg-primary);
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 10px 25px var(--glow-color);
+    }
+
+    /* === PROJECTS === */
+    .project-card {
+      background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+      padding: 2rem;
+      border-radius: 16px;
+      border-left: 4px solid var(--accent-green);
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 0;
+      background: linear-gradient(to bottom, var(--accent-green), var(--accent-green-light));
+      transition: height 0.3s ease;
+    }
+
+    .project-card:hover::before {
+      height: 100%;
+    }
+
+    .project-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      background: linear-gradient(135deg, #2a2a2a 0%, #1a1a1a 100%);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 0 0 20px var(--glow-color);
+      border-left-color: var(--accent-green-light);
+    }
+
+    /* === BUTTONS === */
+    .contact-btn {
+      display: inline-block;
+      background: transparent;
+      border: 2px solid var(--accent-green);
+      color: var(--accent-green);
+      font-weight: 600;
+      padding: 14px 32px;
+      border-radius: 50px;
+      transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+    }
+
+    .contact-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: var(--accent-green);
+      transition: left 0.3s ease;
+      z-index: -1;
+    }
+
+    .contact-btn:hover::before {
+      left: 0;
+    }
+
+    .contact-btn:hover {
+      color: var(--bg-primary);
+      transform: translateY(-4px);
+      box-shadow: 0 15px 30px var(--glow-color);
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 768px) {
+      .section-card {
+        padding: 1.5rem;
+      }
+      
+      .typing-text {
+        font-size: 2rem !important;
+      }
+      
+      .hero {
+        padding: 4rem 0 !important;
+      }
+    }
+
+    /* === SCROLL INDICATOR === */
+    .scroll-indicator {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 3px;
+      background: linear-gradient(to right, var(--accent-green), var(--accent-green-light));
+      z-index: 1000;
+      transition: width 0.1s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-indicator" id="scrollIndicator"></div>
+
+  <!-- Navigation -->
+  <header class="fixed top-0 w-full bg-black/80 backdrop-blur-lg border-b border-green-500/20 z-50">
+    <nav class="container mx-auto flex justify-between items-center p-4">
+      <h1 class="text-xl font-bold tracking-wider">
+        <a href="#" class="text-green-400 hover:text-green-300 transition-colors">RAHUL AG</a>
+      </h1>
+      <ul class="hidden md:flex items-center gap-8 text-sm font-medium">
+        <li><a href="#about" class="nav-link hover:text-green-400">About</a></li>
+        <li><a href="#education" class="nav-link hover:text-green-400">Education</a></li>
+        <li><a href="#skills" class="nav-link hover:text-green-400">Skills</a></li>
+        <li><a href="#projects" class="nav-link hover:text-green-400">Projects</a></li>
+        <li><a href="#achievements" class="nav-link hover:text-green-400">Achievements</a></li>
+        <li><a href="#contact" class="nav-link hover:text-green-400">Contact</a></li>
+      </ul>
+      <button class="md:hidden text-green-400" id="mobileMenuBtn">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+        </svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero min-h-screen flex items-center justify-center text-center px-6 pt-20">
+    <div class="relative z-10 max-w-4xl mx-auto">
+      <div class="mb-8">
+        <h1 class="typing-text text-4xl md:text-6xl font-black text-green-400 mb-6">
+          Welcome to My Portfolio
+        </h1>
+      </div>
+      <div class="animate-on-scroll" style="animation-delay: 4s;">
+        <p class="text-lg md:text-xl text-slate-300 leading-relaxed mb-8">
+          Hi, I'm <span class="text-green-300 font-semibold">Rahul AG</span>, a 3rd year B.Tech ECE student at IIIT Sri City.<br>
+          Passionate about <span class="text-green-300 font-semibold">IoT, Embedded Systems, and Wireless Communication</span>.
+        </p>
+        <a href="#about" class="contact-btn">Explore My Work</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <main class="container mx-auto py-20 px-6 space-y-32">
+    
+    <!-- Personal Information -->
+    <section id="about" class="animate-on-scroll">
+      <div class="section-card">
+        <h2 class="text-3xl md:text-4xl font-bold mb-8 text-green-400">Personal Information</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-slate-300 stagger-children">
+          <div class="space-y-4">
+            <p><span class="font-semibold text-green-300">Name:</span> Rahul AG</p>
+            <p><span class="font-semibold text-green-300">Degree:</span> B.Tech, ECE</p>
+            <p><span class="font-semibold text-green-300">Institution:</span> IIIT Sri City</p>
+          </div>
+          <div class="space-y-4">
+            <p><span class="font-semibold text-green-300">Year:</span> 3rd Year (2023–2027)</p>
+            <p><span class="font-semibold text-green-300">Research:</span> UAV Wireless Communication </p>
+            <p><span class="font-semibold text-green-300">Languages:</span> Tamil, English, Hindi</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section id="education" class="animate-on-scroll">
+      <div class="section-card">
+        <h2 class="text-3xl md:text-4xl font-bold mb-8 text-green-400">Education</h2>
+        <div class="space-y-6 text-slate-300 stagger-children">
+          <div class="border-l-4 border-green-500 pl-6 py-4">
+            <h3 class="text-xl font-semibold text-green-300">B.Tech in Electronics & Communication</h3>
+            <p class="text-slate-400">IIIT Sri City (2023–2027)</p>
+          </div>
+          <div class="border-l-4 border-green-500/60 pl-6 py-4">
+            <h3 class="text-xl font-semibold text-green-300">Senior Secondary (Class XII)</h3>
+            <p class="text-slate-400">DAV Senior Secondary Boys, Chennai</p>
+          </div>
+          <div class="border-l-4 border-green-500/40 pl-6 py-4">
+            <h3 class="text-xl font-semibold text-green-300">Secondary (Class X)</h3>
+            <p class="text-slate-400">DAV Senior Secondary Boys, Chennai</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section id="skills" class="animate-on-scroll">
+      <div class="section-card">
+        <h2 class="text-3xl md:text-4xl font-bold mb-8 text-green-400">Technical Skills</h2>
+        <div class="flex flex-wrap gap-4 stagger-children">
+          <span class="skill-pill">C++</span>
+          <span class="skill-pill">Python</span>
+          <span class="skill-pill">Embedded C</span>
+          <span class="skill-pill">Arduino</span>
+          <span class="skill-pill">Raspberry Pi</span>
+          <span class="skill-pill">ESP8266</span>
+          <span class="skill-pill">IoT</span>
+          <span class="skill-pill">Embedded Systems</span>
+          <span class="skill-pill">Control Systems</span>
+          <span class="skill-pill">DSA</span>
+          <span class="skill-pill">OOPs</span>
+          <span class="skill-pill">SQL</span>
+          <span class="skill-pill">MATLAB</span>
+          <span class="skill-pill">Simulink</span>
+          <span class="skill-pill">NS3</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Work Experience / Projects -->
+    <section id="projects" class="animate-on-scroll">
+      <div class="section-card">
+        <h2 class="text-3xl md:text-4xl font-bold mb-8 text-green-400">Work Experience / Projects</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8 stagger-children">
+          <div class="project-card">
+            <h3 class="font-bold text-xl text-green-400 mb-4">Smart Ironbox</h3>
+            <p class="text-slate-400 leading-relaxed">IoT-enabled ironbox with advanced safety protocols and energy efficiency features for modern households.</p>
+          </div>
+          <div class="project-card">
+            <h3 class="font-bold text-xl text-green-400 mb-4">Smart Streetlight System</h3>
+            <p class="text-slate-400 leading-relaxed">Adaptive IoT-based system that adjusts brightness based on real-time conditions. <span class="text-green-300 font-semibold">2nd place in Hackathon</span>.</p>
+          </div>
+          <div class="project-card">
+            <h3 class="font-bold text-xl text-green-400 mb-4">Lexie AI</h3>
+            <p class="text-slate-400 leading-relaxed">AI-powered document management system for automated content classification and efficient search capabilities.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Achievements & Awards -->
+    <section id="achievements" class="animate-on-scroll">
+      <div class="section-card">
+        <h2 class="text-3xl md:text-4xl font-bold mb-8 text-green-400">Achievements & Awards</h2>
+        <div class="space-y-6 stagger-children">
+          <div class="flex items-start space-x-4">
+            <div class="w-2 h-2 bg-green-500 rounded-full mt-3 flex-shrink-0"></div>
+            <div>
+              <h3 class="font-semibold text-green-300">2nd Place - Smart Streetlight System</h3>
+              <p class="text-slate-400">College Hackathon recognition for innovative IoT solution</p>
+            </div>
+          </div>
+          <div class="flex items-start space-x-4">
+            <div class="w-2 h-2 bg-green-500 rounded-full mt-3 flex-shrink-0"></div>
+            <div>
+              <h3 class="font-semibold text-green-300">Honours in Wireless Communication</h3>
+              <p class="text-slate-400">Specialization in UAV & Vehicular Communication</p>
+            </div>
+          </div>
+          <div class="flex items-start space-x-4">
+            <div class="w-2 h-2 bg-green-500 rounded-full mt-3 flex-shrink-0"></div>
+            <div>
+              <h3 class="font-semibold text-green-300">Coding Competition Rankings</h3>
+              <p class="text-slate-400">Consistent participation and top rankings in intra-college coding competitions</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reflections / Personal Statement -->
+    <section id="reflection" class="animate-on-scroll">
+      <div class="section-card">
+        <h2 class="text-3xl md:text-4xl font-bold mb-8 text-green-400">Reflections / Personal Statement</h2>
+        <div class="prose prose-lg text-slate-300 leading-relaxed">
+          <p>I see myself as a curious learner who bridges electronics and computing to build impactful solutions. My journey has taught me that technology isn't just about innovation—it's about solving real-world problems.</p>
+          <br>
+          <p>I aspire to contribute to advancements in UAV communication, IoT, and wireless networks, and I'm committed to continuous growth through research and hands-on projects. Every challenge is an opportunity to learn and create something meaningful.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Samples of Work -->
+    <section id="samples" class="animate-on-scroll">
+      <div class="section-card">
+        <h2 class="text-3xl md:text-4xl font-bold mb-8 text-green-400">Samples of Work</h2>
+        <p class="mb-8 text-slate-300 text-lg">Explore my code, simulations, and hardware prototypes:</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 stagger-children">
+          <div class="bg-gray-900/50 p-6 rounded-lg border border-green-500/20">
+            <h3 class="font-semibold text-green-300 mb-2">Code Repositories</h3>
+            <p class="text-slate-400 mb-4">Project documentation and source code</p>
+            <a href="https://github.com/rahulag-17" target="_blank" class="text-green-400 hover:underline">View on GitHub →</a>
+          </div>
+          <div class="bg-gray-900/50 p-6 rounded-lg border border-green-500/20">
+            <h3 class="font-semibold text-green-300 mb-2">Simulations</h3>
+            <p class="text-slate-400 mb-4">MATLAB and NS3 simulation projects</p>
+            <span class="text-slate-500">Available on request</span>
+          </div>
+          <div class="bg-gray-900/50 p-6 rounded-lg border border-green-500/20">
+            <h3 class="font-semibold text-green-300 mb-2">Hardware Prototypes</h3>
+            <p class="text-slate-400 mb-4">ESP8266, Raspberry Pi projects with sensors</p>
+            <span class="text-slate-500">Portfolio demonstrations</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Extracurricular & Volunteering -->
+    <section id="extracurricular" class="animate-on-scroll">
+      <div class="section-card">
+        <h2 class="text-3xl md:text-4xl font-bold mb-8 text-green-400">Extracurricular & Volunteering</h2>
+        <div class="space-y-6 stagger-children">
+          <div class="flex items-start space-x-4">
+            <div class="w-2 h-2 bg-green-500 rounded-full mt-3 flex-shrink-0"></div>
+            <div>
+              <h3 class="font-semibold text-green-300">Robotics & IoT Club</h3>
+              <p class="text-slate-400">Active member at IIIT Sri City, contributing to technical projects and workshops</p>
+            </div>
+          </div>
+          <div class="flex items-start space-x-4">
+            <div class="w-2 h-2 bg-green-500 rounded-full mt-3 flex-shrink-0"></div>
+            <div>
+              <h3 class="font-semibold text-green-300">Event Organization</h3>
+              <p class="text-slate-400">Volunteered in organizing college technical fests and hackathons</p>
+            </div>
+          </div>
+          <div class="flex items-start space-x-4">
+            <div class="w-2 h-2 bg-green-500 rounded-full mt-3 flex-shrink-0"></div>
+            <div>
+              <h3 class="font-semibold text-green-300">IoT Workshops</h3>
+              <p class="text-slate-400">Conducted workshops for junior students to foster interest in embedded systems</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resume & References -->
+    <section id="resume" class="animate-on-scroll">
+      <div class="section-card text-center">
+        <h2 class="text-3xl md:text-4xl font-bold mb-6 text-green-400">Resume & References</h2>
+        <p class="mb-8 text-slate-300 text-lg max-w-2xl mx-auto">For a detailed overview of my qualifications, experience, and references, please download my comprehensive resume.</p>
+        <a href="assests\resume.pdf" target="_blank" class="contact-btn">Download Resume (PDF)</a>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="animate-on-scroll">
+      <div class="section-card text-center">
+        <h2 class="text-3xl md:text-4xl font-bold mb-6 text-green-400">Get In Touch</h2>
+        <p class="max-w-2xl mx-auto text-slate-400 mb-12 text-lg">I'm always open to discussing new projects, opportunities, and innovative ideas. Let's connect and create something amazing together!</p>
+        <div class="flex flex-col sm:flex-row justify-center items-center gap-6 stagger-children">
+          <a href="mailto:ag.rahul2005@gmail.com" class="contact-btn">Email Me</a>
+          <a href="https://www.linkedin.com/in/rahul-ag-432a9b339" target="_blank" class="contact-btn">LinkedIn</a>
+          <a href="https://github.com/rahulag-17" target="_blank" class="contact-btn">GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-black/90 text-slate-400 text-center py-8 mt-20 border-t border-green-500/20">
+    <div class="container mx-auto px-6">
+      <p class="mb-2">&copy; 2025 Rahul AG | Portfolio</p>
+      <p class="text-sm">Located in Sri City, Andhra Pradesh, India</p>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      // === Scroll Indicator ===
+      const scrollIndicator = document.getElementById('scrollIndicator');
+      function updateScrollIndicator() {
+        const scrollPercent = (window.scrollY / (document.body.scrollHeight - window.innerHeight)) * 100;
+        scrollIndicator.style.width = scrollPercent + '%';
+      }
+      window.addEventListener('scroll', updateScrollIndicator);
+
+      // === Smooth Scroll Animations ===
+      const animatedElements = document.querySelectorAll('.animate-on-scroll, .stagger-children');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { 
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+      });
+      
+      animatedElements.forEach(el => observer.observe(el));
+
+      // === Interactive Cursor Spotlight ===
+      let mouseX = 0, mouseY = 0;
+      let targetX = 0, targetY = 0;
+      
+      function updateMousePosition(e) {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+      }
+      
+      function animateSpotlight() {
+        targetX += (mouseX - targetX) * 0.1;
+        targetY += (mouseY - targetY) * 0.1;
+        
+        document.body.style.setProperty('--mouse-x', targetX + 'px');
+        document.body.style.setProperty('--mouse-y', targetY + 'px');
+        
+        requestAnimationFrame(animateSpotlight);
+      }
+      
+      window.addEventListener('mousemove', updateMousePosition);
+      animateSpotlight();
+
+      // === Mobile Menu ===
+      const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      const nav = document.querySelector('nav ul');
+      
+      if (mobileMenuBtn) {
+        mobileMenuBtn.addEventListener('click', () => {
+          nav.classList.toggle('hidden');
+          nav.classList.toggle('flex');
+          nav.classList.toggle('absolute');
+          nav.classList.toggle('top-full');
+          nav.classList.toggle('left-0');
+          nav.classList.toggle('w-full');
+          nav.classList.toggle('bg-black/95');
+          nav.classList.toggle('flex-col');
+          nav.classList.toggle('p-4');
+          nav.classList.toggle('space-y-4');
+        });
+      }
+
+      // === Enhanced Card Hover Effects ===
+      const cards = document.querySelectorAll('.section-card');
+      cards.forEach(card => {
+        card.addEventListener('mouseenter', () => {
+          card.style.transform = 'translateY(-8px) scale(1.02)';
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'translateY(0) scale(1)';
+        });
+      });
+
+      // === Parallax Effect for Hero ===
+      const hero = document.querySelector('.hero');
+      window.addEventListener('scroll', () => {
+        const scrolled = window.pageYOffset;
+        const rate = scrolled * -0.5;
+        if (hero) {
+          hero.style.transform = `translateY(${rate}px)`;
+        }
+      });
+
+      // === Typing Animation Enhancement ===
+      const typingText = document.querySelector('.typing-text');
+      if (typingText) {
+        setTimeout(() => {
+          typingText.style.borderRight = 'none';
+        }, 4500);
+      }
+
+      // === Skill Pills Random Glow Effect ===
+      const skillPills = document.querySelectorAll('.skill-pill');
+      function randomGlow() {
+        const randomPill = skillPills[Math.floor(Math.random() * skillPills.length)];
+        randomPill.style.boxShadow = '0 0 20px var(--glow-color)';
+        
+        setTimeout(() => {
+          randomPill.style.boxShadow = '';
+        }, 1000);
+        
+        setTimeout(randomGlow, Math.random() * 5000 + 2000);
+      }
+      
+      if (skillPills.length > 0) {
+        setTimeout(randomGlow, 2000);
+      }
+
+      // === Enhanced Project Card Interactions ===
+      const projectCards = document.querySelectorAll('.project-card');
+      projectCards.forEach(card => {
+        card.addEventListener('mouseenter', () => {
+          card.style.transform = 'translateY(-8px) scale(1.02) rotateX(2deg)';
+          card.style.transition = 'all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'translateY(0) scale(1) rotateX(0deg)';
+        });
+      });
+
+      // === Smooth Scrolling for Navigation Links ===
+      const navLinks = document.querySelectorAll('a[href^="#"]');
+      navLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute('href'));
+          if (target) {
+            target.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start'
+            });
+          }
+        });
+      });
+
+      // === Active Navigation Link Highlighting ===
+      const sections = document.querySelectorAll('section[id]');
+      const navLinksArray = Array.from(document.querySelectorAll('nav a[href^="#"]'));
+      
+      function updateActiveNav() {
+        const scrollPos = window.scrollY + 100;
+        
+        sections.forEach(section => {
+          const sectionTop = section.offsetTop;
+          const sectionHeight = section.offsetHeight;
+          const sectionId = section.getAttribute('id');
+          
+          if (scrollPos >= sectionTop && scrollPos < sectionTop + sectionHeight) {
+            navLinksArray.forEach(link => {
+              link.classList.remove('text-green-400');
+              if (link.getAttribute('href') === `#${sectionId}`) {
+                link.classList.add('text-green-400');
+              }
+            });
+          }
+        });
+      }
+      
+      window.addEventListener('scroll', updateActiveNav);
+      
+      // === Loading Animation ===
+      window.addEventListener('load', () => {
+        document.body.style.opacity = '0';
+        setTimeout(() => {
+          document.body.style.transition = 'opacity 0.5s ease';
+          document.body.style.opacity = '1';
+        }, 100);
+      });
+
+      // === Performance Optimization ===
+      let ticking = false;
+      
+      function optimizedScroll() {
+        updateScrollIndicator();
+        updateActiveNav();
+        ticking = false;
+      }
+      
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          requestAnimationFrame(optimizedScroll);
+          ticking = true;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
